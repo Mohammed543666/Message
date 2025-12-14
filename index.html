@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Ma</title>
+
+<style>
+body {
+  background: #fff5f7;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: Arial;
+}
+
+.container {
+  text-align: center;
+  width: 320px;
+}
+
+.intro-text {
+  font-size: 20px;
+  line-height: 1.8;
+  color: #333;
+  white-space: pre-line;
+  margin-bottom: 25px;
+}
+button {
+
+  padding: 12px 22px;
+  border: none;
+  border-radius: 20px;
+  background: #ff4d6d;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.fade-btn {
+  opacity: 0;
+  transform: translateY(15px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+  pointer-events: none;
+}
+
+.fade-btn.show {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.heart-wrapper {
+  position: relative;
+  width: 300px;
+  height: 300px;
+  margin: auto;
+  display: none;
+}
+
+.heart-text {
+
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 200px;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  color: #ff4d6d;
+  font-size: 16px;
+  font-weight: bold;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <div id="intro">
+    <div id="introText" class="intro-text"></div>
+
+    <button id="startBtn" class="fade-btn" onclick="showHeart()">
+      عايزة تعرفي ايه هي
+    </button>
+  </div>
+  <div id="heart" class="heart-wrapper">
+    <canvas id="canvas" width="300" height="300"></canvas>
+    <div id="heartText" class="heart-text"></div>
+
+  </div>
+
+</div>
+
+<script>
+const introMsg =
+`في حاجة عايز أقولها لك
+بس عايزك متزعليش مني`;
+
+let i = 0;
+const introText = document.getElementById("introText");
+const startBtn = document.getElementById("startBtn");
+
+function typeIntro() {
+  if (i < introMsg.length) {
+    introText.textContent += introMsg[i++];
+    setTimeout(typeIntro, 60);
+  } else {
+    setTimeout(() => {
+      startBtn.classList.add("show");
+    }, 400);
+  }
+}
+typeIntro();
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const heartText = document.getElementById("heartText");
+
+let points = [];
+
+let index = 0;
+
+const message = 
+`أنا معجب بيكي بصراحة
+وحبيت أقولك ده
+بطريقة مختلفة 🤍`;
+function heartEquation(t) {
+  return {
+    x: 16 * Math.pow(Math.sin(t), 3),
+    y: 13 * Math.cos(t)
+       - 5 * Math.cos(2*t)
+       - 2 * Math.cos(3*t)
+       - Math.cos(4*t)
+  };
+}
+
+function generateHeart() {
+  points = [];
+  for (let t = 0; t < Math.PI * 2; t += 0.02) {
+    const p = heartEquation(t);
+    points.push({
+      x: canvas.width / 2 + p.x * 8,
+      y: canvas.height / 2 - p.y * 8
+    });
+  }
+}
+
+function drawHeart() {
+  if (index < points.length) {
+    const p = points[index++];
+    ctx.beginPath();
+
+    ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+    ctx.fillStyle = "#ff4d6d";
+    ctx.fill();
+    requestAnimationFrame(drawHeart);
+  } else {
+    typeHeartText();
+  }
+}
+
+function typeHeartText() {
+  let j = 0;
+  heartText.textContent = "";
+  const interval = setInterval(() => {
+    heartText.textContent += message[j++];
+    if (j >= message.length) clearInterval(interval);
+  }, 80);
+}
+
+function showHeart() {
+  document.getElementById("intro").style.display = "none";
+  document.getElementById("heart").style.display = "block";
+  index = 0;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  generateHeart();
+  drawHeart();
+}
+</script>
+
+</body>
+</html>
